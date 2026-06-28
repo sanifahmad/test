@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Highrise Music Server — Admin Dashboard</title>
+  <meta name="description" content="Premium admin dashboard for Highrise Music Server — real-time controls, analytics, and administration" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep: #06060c;
+      --bg-surface: rgba(14, 14, 26, 0.92);
+      --bg-card: rgba(18, 18, 36, 0.75);
+      --bg-card-hover: rgba(26, 26, 52, 0.85);
+      --bg-input: rgba(10, 10, 22, 0.95);
+      --bg-elevated: rgba(24, 24, 48, 0.9);
+      --border: rgba(100, 100, 220, 0.1);
+      --border-active: rgba(138, 110, 255, 0.4);
+      --accent: #8a6eff;
+      --accent-soft: rgba(138, 110, 255, 0.12);
+      --accent-glow: rgba(138, 110, 255, 0.25);
+      --accent2: #6c5ce7;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
+      --yellow: #fbbf24;
+      --yellow-soft: rgba(251, 191, 36, 0.12);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.12);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --pink: #f472b6;
+      --text: #e4e4f0;
+      --text-secondary: #9898b8;
+      --text-muted: #55557a;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-xs: 6px;
+      --font: 'Inter', -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 700px 500px at 10% 15%, rgba(138, 110, 255, 0.05), transparent),
+        radial-gradient(ellipse 600px 600px at 90% 75%, rgba(96, 165, 250, 0.04), transparent),
+        radial-gradient(ellipse 500px 400px at 50% 40%, rgba(34, 211, 238, 0.025), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100,100,200,0.15); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100,100,200,0.3); }
+
+    /* ── Layout ── */
+    .app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sidebar-logo {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 20px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand h1 {
+      font-size: 0.95rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .sidebar-brand span { font-size: 0.7rem; color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); }
+
+    .sidebar-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+
+    .nav-section {
+      font-size: 0.65rem; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 1.2px;
+      padding: 16px 12px 6px; margin-top: 4px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: var(--radius-sm);
+      font-size: 0.82rem; font-weight: 500;
+      color: var(--text-secondary); cursor: pointer;
+      transition: all var(--transition); border: 1px solid transparent;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(138,110,255,0.06); }
+    .nav-item.active {
+      color: var(--accent); background: var(--accent-soft);
+      border-color: rgba(138,110,255,0.2);
+    }
+    .nav-item .icon { font-size: 1.1rem; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 20px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .conn-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted);
+      flex-shrink: 0; transition: all var(--transition);
+    }
+    .conn-dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(52,211,153,0.5); }
+    .conn-dot.err { background: var(--red); box-shadow: 0 0 8px rgba(248,113,113,0.5); }
+    .conn-label { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* ── Main Content ── */
+    .main { flex: 1; margin-left: 260px; padding: 24px 28px; min-width: 0; }
+
+    /* ── Top Bar ── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .topbar-title { font-size: 1.5rem; font-weight: 800; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+    .config-group { display: flex; flex-direction: column; gap: 3px; }
+    .config-group label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .config-group input {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-xs);
+      padding: 7px 12px; color: var(--text); font-family: var(--mono); font-size: 0.75rem;
+      width: 210px; transition: border var(--transition);
+    }
+    .config-group input:focus { outline: none; border-color: var(--border-active); }
+
+    .shop-input, #setPrefix, #setCooldown, #setMaxQueue, #setMaxLyrics {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-xs);
+      padding: 7px 10px; color: var(--text); font-family: var(--mono); font-size: 0.75rem;
+      transition: border var(--transition); outline: none;
+    }
+    .shop-input:focus, #setPrefix:focus, #setCooldown:focus, #setMaxQueue:focus, #setMaxLyrics:focus {
+      border-color: var(--border-active);
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      backdrop-filter: blur(16px); overflow: hidden;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { border-color: rgba(100,100,220,0.18); }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; }
+    .card-title .icon { font-size: 1rem; }
+    .card-body { padding: 18px; }
+
+    .badge {
+      font-size: 0.65rem; padding: 3px 9px; border-radius: 20px;
+      font-weight: 600; font-family: var(--mono);
+    }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-yellow { background: var(--yellow-soft); color: var(--yellow); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-cyan { background: var(--cyan-soft); color: var(--cyan); }
+
+    /* ── Grid ── */
+    .grid { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-full { grid-column: 1 / -1; }
+
+    /* ── Stats ── */
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 18px; text-align: center; transition: all var(--transition);
+    }
+    .stat-card:hover { border-color: rgba(100,100,220,0.2); transform: translateY(-2px); }
+    .stat-val { font-size: 1.8rem; font-weight: 800; font-family: var(--mono); line-height: 1.2; }
+    .stat-lbl { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.green { color: var(--green); }
+    .stat-val.blue { color: var(--blue); }
+    .stat-val.yellow { color: var(--yellow); }
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-val.pink { color: var(--pink); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius-xs);
+      background: var(--bg-input); color: var(--text); font-family: var(--font);
+      font-size: 0.78rem; font-weight: 500; cursor: pointer;
+      transition: all var(--transition); user-select: none; white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: rgba(100,100,220,0.25); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+    .btn-accent { background: var(--accent-soft); border-color: rgba(138,110,255,0.25); color: var(--accent); }
+    .btn-accent:hover { background: rgba(138,110,255,0.2); border-color: rgba(138,110,255,0.4); box-shadow: 0 0 14px var(--accent-glow); }
+    .btn-green { background: var(--green-soft); border-color: rgba(52,211,153,0.25); color: var(--green); }
+    .btn-green:hover { background: rgba(52,211,153,0.2); border-color: rgba(52,211,153,0.4); }
+    .btn-red { background: var(--red-soft); border-color: rgba(248,113,113,0.25); color: var(--red); }
+    .btn-red:hover { background: rgba(248,113,113,0.2); border-color: rgba(248,113,113,0.4); }
+    .btn-yellow { background: var(--yellow-soft); border-color: rgba(251,191,36,0.25); color: var(--yellow); }
+    .btn-blue { background: var(--blue-soft); border-color: rgba(96,165,250,0.25); color: var(--blue); }
+    .btn-sm { padding: 5px 10px; font-size: 0.7rem; }
+    .btn-lg { padding: 12px 24px; font-size: 0.88rem; }
+
+    /* ── Inputs ── */
+    .input-row { display: flex; gap: 8px; align-items: stretch; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-xs);
+      padding: 9px 14px; color: var(--text); font-family: var(--font); font-size: 0.82rem;
+      transition: border var(--transition); width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border-active); }
+    input::placeholder, textarea::placeholder { color: var(--text-muted); }
+    select option { background: var(--bg-deep); color: var(--text); }
+    textarea { resize: vertical; min-height: 80px; font-family: var(--mono); font-size: 0.78rem; }
+
+    /* ── Volume ── */
+    .volume-row { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] {
+      -webkit-appearance: none; flex: 1; height: 4px;
+      background: var(--bg-input); border-radius: 2px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent); cursor: pointer; box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .vol-val { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); min-width: 36px; text-align: right; }
+
+    /* ── Now Playing Hero ── */
+    .hero-player {
+      position: relative; border-radius: var(--radius); overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border);
+      min-height: 200px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; background-size: cover; background-position: center;
+      filter: blur(40px) brightness(0.3) saturate(1.5); transform: scale(1.2);
+      z-index: 0; transition: background-image 0.8s ease;
+    }
+    .hero-content {
+      position: relative; z-index: 1; display: flex; align-items: center; gap: 24px;
+      padding: 28px;
+    }
+    .hero-art {
+      width: 140px; height: 140px; border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.1); flex-shrink: 0;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .hero-art img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-art .placeholder {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; color: var(--text-muted); background: var(--bg-input);
+    }
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-title { font-size: 1.4rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-channel { font-size: 0.85rem; color: var(--text-secondary); margin: 4px 0 8px; }
+    .hero-meta { display: flex; gap: 16px; font-size: 0.78rem; color: var(--text-muted); flex-wrap: wrap; }
+    .hero-meta span { display: flex; align-items: center; gap: 4px; }
+    .progress-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; margin-top: 16px; overflow: hidden; cursor: pointer; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--cyan)); border-radius: 3px; transition: width 1s linear; }
+
+    /* ── Waveform Visualizer ── */
+    #waveCanvas { width: 100%; height: 50px; margin-top: 12px; border-radius: 6px; display: block; }
+
+    .hero-controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+
+    /* ── List Items ── */
+    .list-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      border-radius: var(--radius-xs); border: 1px solid transparent;
+      transition: all var(--transition);
+    }
+    .list-item:hover { background: var(--bg-card-hover); border-color: var(--border); }
+    .list-idx { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); min-width: 24px; text-align: center; }
+    .list-info { flex: 1; min-width: 0; }
+    .list-title { font-size: 0.82rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+    .list-actions { display: flex; gap: 4px; }
+
+    .empty { text-align: center; padding: 36px 20px; color: var(--text-muted); }
+    .empty .emoji { font-size: 2.2rem; margin-bottom: 10px; }
+    .empty p { font-size: 0.82rem; }
+
+    /* ── Search Results ── */
+    .search-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      border-radius: var(--radius-xs); cursor: pointer; transition: all var(--transition);
+      border: 1px solid transparent;
+    }
+    .search-item:hover { background: var(--bg-card-hover); border-color: var(--border); }
+    .search-thumb { width: 64px; height: 48px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: var(--bg-input); }
+    .search-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ── Charts (Canvas) ── */
+    .chart-container { position: relative; width: 100%; }
+    .chart-container canvas { width: 100% !important; height: 200px; display: block; border-radius: 8px; }
+
+    /* ── API Tester ── */
+    .api-method-badge {
+      padding: 4px 10px; border-radius: 4px; font-size: 0.7rem;
+      font-weight: 700; font-family: var(--mono); flex-shrink: 0;
+    }
+    .method-GET { background: var(--blue-soft); color: var(--blue); }
+    .method-POST { background: var(--green-soft); color: var(--green); }
+    .method-DELETE { background: var(--red-soft); color: var(--red); }
+    .response-panel {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 14px; font-family: var(--mono); font-size: 0.75rem;
+      max-height: 400px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+      line-height: 1.6; color: var(--text-secondary);
+    }
+
+    /* ── Live Feed ── */
+    .feed-entry {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px;
+      border-bottom: 1px solid rgba(100,100,220,0.06);
+      animation: feedIn 0.3s ease-out;
+    }
+    @keyframes feedIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+    .feed-time { font-size: 0.7rem; color: var(--text-muted); font-family: var(--mono); flex-shrink: 0; white-space: nowrap; }
+    .feed-type {
+      font-size: 0.65rem; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+      font-family: var(--mono); flex-shrink: 0;
+    }
+    .feed-msg { font-size: 0.75rem; color: var(--text-secondary); }
+
+    /* ── Admin Tables ── */
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th {
+      text-align: left; padding: 10px 14px; font-size: 0.7rem; font-weight: 600;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-table td {
+      padding: 10px 14px; font-size: 0.8rem; border-bottom: 1px solid rgba(100,100,220,0.05);
+    }
+    .admin-table tr:hover td { background: rgba(138,110,255,0.03); }
+    .role-badge {
+      padding: 3px 10px; border-radius: 12px; font-size: 0.68rem; font-weight: 600;
+      font-family: var(--mono);
+    }
+    .role-owner { background: rgba(251,191,36,0.15); color: var(--yellow); }
+    .role-admin { background: rgba(248,113,113,0.15); color: var(--red); }
+    .role-vip { background: rgba(138,110,255,0.15); color: var(--accent); }
+    .role-user { background: rgba(100,100,200,0.1); color: var(--text-muted); }
+
+    /* ── Toast ── */
+    .toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 12px 18px; border-radius: var(--radius-xs); font-size: 0.78rem; font-weight: 500;
+      backdrop-filter: blur(12px); border: 1px solid; max-width: 360px;
+      animation: tIn 0.3s ease-out, tOut 0.3s ease-in 3s forwards;
+    }
+    .toast.success { background: var(--green-soft); border-color: rgba(52,211,153,0.3); color: var(--green); }
+    .toast.error { background: var(--red-soft); border-color: rgba(248,113,113,0.3); color: var(--red); }
+    .toast.info { background: var(--blue-soft); border-color: rgba(96,165,250,0.3); color: var(--blue); }
+    @keyframes tIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes tOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-8px); } }
+
+    /* ── Spinner ── */
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--text-muted); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Tab Pages ── */
+    .page { display: none; animation: pageIn 0.35s ease-out; }
+    .page.active { display: block; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Embedded Audio ── */
+    .audio-embed { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px; background: var(--bg-input); border-radius: var(--radius-xs); border: 1px solid var(--border); }
+    .audio-embed audio { flex: 1; height: 32px; }
+
+    /* ── Lyrics Panel ── */
+    .lyrics-panel {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 18px; max-height: 360px; overflow-y: auto;
+      font-size: 0.82rem; line-height: 1.8; color: var(--text-secondary);
+      white-space: pre-wrap;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .hero-content { flex-direction: column; text-align: center; }
+      .hero-controls { justify-content: center; }
+    }
+
+    .mobile-toggle {
+      display: none; position: fixed; top: 16px; left: 16px; z-index: 200;
+      width: 40px; height: 40px; border-radius: 10px; background: var(--bg-surface);
+      border: 1px solid var(--border); cursor: pointer;
+      font-size: 1.2rem; color: var(--text);
+      align-items: center; justify-content: center;
+    }
+    @media (max-width: 1024px) { .mobile-toggle { display: flex; } }
+  </style>
+</head>
+<body>
+
+<!-- Mobile toggle -->
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<div class="app">
+  <!-- ═══ Sidebar ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🎵</div>
+      <div class="sidebar-brand">
+        <h1>Highrise Music</h1>
+        <span>Admin Dashboard</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" data-page="overview"><span class="icon">🏠</span> Overview</div>
+      <div class="nav-item" data-page="player"><span class="icon">🎵</span> Player</div>
+      <div class="nav-item" data-page="queue"><span class="icon">📋</span> Queue</div>
+      <div class="nav-item" data-page="search"><span class="icon">🔍</span> Search</div>
+
+      <div class="nav-section">Insights</div>
+      <div class="nav-item" data-page="analytics"><span class="icon">📊</span> Analytics</div>
+      <div class="nav-item" data-page="listeners"><span class="icon">🎧</span> Listeners</div>
+
+      <div class="nav-section">Administration</div>
+      <div class="nav-item" data-page="admin"><span class="icon">🔐</span> Admin</div>
+      <div class="nav-item" data-page="economy"><span class="icon">💰</span> Economy</div>
+      <div class="nav-item" data-page="systems"><span class="icon">👕</span> Systems</div>
+      <div class="nav-item" data-page="api"><span class="icon">🧪</span> API Tester</div>
+      <div class="nav-item" data-page="settings"><span class="icon">⚙️</span> Settings</div>
+      <div class="nav-item" data-page="feed"><span class="icon">📡</span> Live Feed</div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="conn-dot" id="connDot"></div>
+      <span class="conn-label" id="connLabel">Connecting…</span>
+    </div>
+  </aside>
+
+  <!-- ═══ Main ═══ -->
+  <div class="main">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Overview</div>
+      <div class="topbar-actions">
+        <div class="config-group">
+          <label>Server</label>
+          <input type="text" id="cfgUrl" value="http://localhost:3000" />
+        </div>
+        <div class="config-group">
+          <label>API Key</label>
+          <input type="password" id="cfgKey" placeholder="api key" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ OVERVIEW ════════════════════════ -->
+    <div class="page active" id="page-overview">
+      <!-- Stats Row -->
+      <div class="grid grid-4" style="margin-bottom:18px;" id="statsRow">
+        <div class="stat-card"><div class="stat-val accent" id="sUptime">--</div><div class="stat-lbl">Uptime</div></div>
+        <div class="stat-card"><div class="stat-val green" id="sListeners">0</div><div class="stat-lbl">Listeners</div></div>
+        <div class="stat-card"><div class="stat-val blue" id="sQueue">0</div><div class="stat-lbl">Queue</div></div>
+        <div class="stat-card"><div class="stat-val yellow" id="sVolume">--</div><div class="stat-lbl">Volume</div></div>
+      </div>
+
+      <!-- Hero Now Playing -->
+      <div class="hero-player" id="heroPlayer">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-content">
+          <div class="hero-art" id="heroArt"><div class="placeholder">🎶</div></div>
+          <div class="hero-info">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+              <span class="badge badge-accent" id="heroBadge">Idle</span>
+            </div>
+            <div class="hero-title" id="heroTitle">Nothing playing</div>
+            <div class="hero-channel" id="heroChannel">—</div>
+            <div class="hero-meta">
+              <span id="heroElapsed">0:00</span><span>/</span><span id="heroDuration">0:00</span>
+              <span>•</span><span id="heroRequester">—</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="heroProgress" style="width:0%"></div></div>
+            <canvas id="waveCanvas" height="50"></canvas>
+            <div class="hero-controls">
+              <div class="input-row" style="flex:1;min-width:200px;">
+                <input type="text" id="heroQuery" placeholder="Song name or URL…" style="flex:1;" />
+                <button class="btn btn-accent" onclick="doPlay()">▶ Play</button>
+                <button class="btn btn-green" onclick="doQueue()">＋</button>
+              </div>
+              <button class="btn" onclick="doSkip()">⏭ Skip</button>
+              <button class="btn btn-yellow" onclick="doShuffle()">🔀</button>
+              <button class="btn" onclick="doCycleLoop()">🔁</button>
+              <button class="btn btn-red" onclick="doClear()">🗑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Info -->
+      <div class="grid grid-2" style="margin-top:18px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">📋</span> Queue Preview</div><span class="badge badge-blue" id="oQueueBadge">0</span></div>
+          <div class="card-body" style="max-height:260px;overflow-y:auto;" id="oQueueList"><div class="empty"><div class="emoji">📭</div><p>Queue empty</p></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">📜</span> Recent History</div><button class="btn btn-sm" onclick="loadHistory()">Refresh</button></div>
+          <div class="card-body" style="max-height:260px;overflow-y:auto;" id="oHistoryList"><div class="empty"><div class="emoji">🕐</div><p>No history</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PLAYER ════════════════════════ -->
+    <div class="page" id="page-player">
+      <div class="grid grid-2">
+        <div>
+          <!-- Large Player Card -->
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header"><div class="card-title"><span class="icon">🎧</span> Now Playing</div><span class="badge badge-accent" id="pBadge">Idle</span></div>
+            <div class="card-body">
+              <div style="display:flex;gap:20px;align-items:start;">
+                <div class="hero-art" id="pArt" style="width:120px;height:120px;"><div class="placeholder">🎶</div></div>
+                <div style="flex:1;min-width:0;">
+                  <div class="hero-title" id="pTitle" style="font-size:1.1rem;">Nothing playing</div>
+                  <div class="hero-channel" id="pChannel">—</div>
+                  <div class="hero-meta"><span id="pElapsed">0:00</span><span>/</span><span id="pDuration">0:00</span><span>•</span><span id="pRequester">—</span></div>
+                  <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" id="pProgress" style="width:0%"></div></div>
+                </div>
+              </div>
+              <!-- Embedded Audio -->
+              <div class="audio-embed">
+                <span style="font-size:0.75rem;color:var(--text-muted);">🔊 Listen:</span>
+                <audio id="audioPlayer" controls preload="none" style="flex:1;height:32px;"></audio>
+                <button class="btn btn-sm btn-accent" onclick="toggleAudio()">Connect</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><span class="icon">🎮</span> Controls</div></div>
+            <div class="card-body">
+              <div class="input-row" style="margin-bottom:14px;">
+                <input type="text" id="pQuery" placeholder="Song name or YouTube URL…" style="flex:1;" />
+                <button class="btn btn-accent" onclick="doPlay('pQuery')">▶ Play</button>
+                <button class="btn btn-green" onclick="doQueue('pQuery')">＋ Queue</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <button class="btn" onclick="doSkip()">⏭ Skip</button>
+                <button class="btn btn-yellow" onclick="doShuffle()">🔀 Shuffle</button>
+                <button class="btn" onclick="doCycleLoop()">🔁 Loop</button>
+                <button class="btn btn-red" onclick="doClear()">🗑 Clear</button>
+              </div>
+              <div style="margin-bottom:12px;">
+                <label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Volume</label>
+                <div class="volume-row" style="margin-top:6px;">
+                  <span style="color:var(--text-muted);">🔈</span>
+                  <input type="range" id="volSlider" min="0" max="100" value="80" oninput="$('volVal').textContent=this.value+'%'" />
+                  <span class="vol-val" id="volVal">80%</span>
+                  <button class="btn btn-sm" onclick="doSetVolume()">Set</button>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Loop Mode</label>
+                <div class="input-row" style="margin-top:6px;">
+                  <select id="loopSel"><option value="off">Off</option><option value="single">Single</option><option value="queue">Queue</option></select>
+                  <button class="btn btn-sm" onclick="doSetLoop()">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lyrics -->
+        <div class="card" style="align-self:start;">
+          <div class="card-header"><div class="card-title"><span class="icon">📝</span> Lyrics</div><button class="btn btn-sm" onclick="loadLyrics()">Fetch</button></div>
+          <div class="card-body">
+            <div class="lyrics-panel" id="lyricsPanel">No lyrics loaded. Click "Fetch" to get lyrics for the current song.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ QUEUE ════════════════════════ -->
+    <div class="page" id="page-queue">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">📋</span> Queue</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-blue" id="qBadge">0 songs</span>
+            <button class="btn btn-sm btn-yellow" onclick="doShuffle()">🔀 Shuffle</button>
+            <button class="btn btn-sm btn-red" onclick="doClear()">🗑 Clear</button>
+          </div>
+        </div>
+        <div class="card-body" style="max-height:600px;overflow-y:auto;" id="qList">
+          <div class="empty"><div class="emoji">📭</div><p>Queue is empty</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ SEARCH ════════════════════════ -->
+    <div class="page" id="page-search">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><span class="icon">🔍</span> YouTube Search</div></div>
+        <div class="card-body">
+          <div class="input-row" style="margin-bottom:16px;">
+            <input type="text" id="searchQ" placeholder="Search for songs…" style="flex:1;" />
+            <button class="btn btn-accent" onclick="doSearch()">🔍 Search</button>
+          </div>
+          <div id="searchResults" style="max-height:500px;overflow-y:auto;">
+            <div class="empty"><div class="emoji">🔎</div><p>Search for songs above</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ ANALYTICS ════════════════════════ -->
+    <div class="page" id="page-analytics">
+      <div class="grid grid-4" style="margin-bottom:18px;">
+        <div class="stat-card"><div class="stat-val accent" id="aTotalSongs">0</div><div class="stat-lbl">Total Played</div></div>
+        <div class="stat-card"><div class="stat-val green" id="aDailySongs">0</div><div class="stat-lbl">Today</div></div>
+        <div class="stat-card"><div class="stat-val pink" id="aTotalSkips">0</div><div class="stat-lbl">Skips</div></div>
+        <div class="stat-card"><div class="stat-val cyan" id="aPeakListeners">0</div><div class="stat-lbl">Peak Listeners</div></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">📈</span> Listener History</div></div>
+          <div class="card-body"><div class="chart-container"><canvas id="listenerChart" height="200"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">🕐</span> Hourly Activity</div></div>
+          <div class="card-body"><div class="chart-container"><canvas id="hourlyChart" height="200"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:18px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">🏆</span> Top Songs</div></div>
+          <div class="card-body" id="topSongsList"><div class="empty"><div class="emoji">🎵</div><p>No data yet</p></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">👥</span> Top Requesters</div></div>
+          <div class="card-body" id="topRequestersList"><div class="empty"><div class="emoji">👤</div><p>No data yet</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ ADMIN ════════════════════════ -->
+    <div class="page" id="page-admin">
+      <div class="grid grid-2">
+        <!-- Users & Roles -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">👥</span> Users & Roles</div><button class="btn btn-sm" onclick="loadUsers()">Refresh</button></div>
+          <div class="card-body" style="overflow-x:auto;" id="usersPanel">
+            <div class="empty"><div class="emoji">👤</div><p>Loading users…</p></div>
+          </div>
+        </div>
+
+        <!-- Bot Config -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">⚙️</span> Bot Config</div><button class="btn btn-sm btn-green" onclick="saveBotConfig()">💾 Save</button></div>
+          <div class="card-body" id="botConfigPanel">
+            <div class="empty"><div class="emoji">⚙️</div><p>Loading config…</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Permissions -->
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header"><div class="card-title"><span class="icon">🛡️</span> Command Permissions</div></div>
+        <div class="card-body" style="overflow-x:auto;" id="permsPanel">
+          <div class="empty"><div class="emoji">🛡️</div><p>Loading permissions…</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ API TESTER ════════════════════════ -->
+    <div class="page" id="page-api">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">🧪</span> Request Builder</div></div>
+          <div class="card-body">
+            <div style="margin-bottom:12px;">
+              <label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Endpoint</label>
+              <select id="apiEndpoint" style="margin-top:4px;" onchange="onEndpointChange()">
+                <optgroup label="Public (GET)">
+                  <option value="GET|/api/status">GET /api/status</option>
+                  <option value="GET|/api/nowplaying">GET /api/nowplaying</option>
+                  <option value="GET|/api/queue">GET /api/queue</option>
+                  <option value="GET|/api/history">GET /api/history</option>
+                  <option value="GET|/api/analytics">GET /api/analytics</option>
+                </optgroup>
+                <optgroup label="Protected (POST)">
+                  <option value="POST|/api/play">POST /api/play</option>
+                  <option value="POST|/api/queue">POST /api/queue</option>
+                  <option value="POST|/api/skip">POST /api/skip</option>
+                  <option value="POST|/api/volume">POST /api/volume</option>
+                  <option value="POST|/api/shuffle">POST /api/shuffle</option>
+                  <option value="POST|/api/loop">POST /api/loop</option>
+                  <option value="POST|/api/clear">POST /api/clear</option>
+                </optgroup>
+                <optgroup label="Search & Lyrics">
+                  <option value="GET|/api/search?q=lofi">GET /api/search?q=lofi</option>
+                  <option value="GET|/api/lyrics?q=">GET /api/lyrics</option>
+                </optgroup>
+                <optgroup label="Admin">
+                  <option value="GET|/api/users">GET /api/users</option>
+                  <option value="GET|/api/bot-config">GET /api/bot-config</option>
+                  <option value="GET|/api/permissions">GET /api/permissions</option>
+                  <option value="DELETE|/api/queue/1">DELETE /api/queue/1</option>
+                </optgroup>
+              </select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Request Body (JSON)</label>
+              <textarea id="apiBody" style="margin-top:4px;" placeholder='{"query": "lofi beats", "requestedBy": "Dashboard"}'></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-accent btn-lg" onclick="sendApiRequest()" style="flex:1;">🚀 Send Request</button>
+            </div>
+            <!-- Request History -->
+            <div style="margin-top:16px;">
+              <label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Recent Requests</label>
+              <div id="apiHistory" style="max-height:200px;overflow-y:auto;margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">📥</span> Response</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge" id="resStatus">—</span>
+              <span style="font-size:0.7rem;color:var(--text-muted);font-family:var(--mono);" id="resTime">—</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="response-panel" id="resBody">Send a request to see the response here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ LIVE FEED ════════════════════════ -->
+    <div class="page" id="page-feed">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">📡</span> Live WebSocket Feed</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge" id="wsBadge">Connecting</span>
+            <button class="btn btn-sm btn-red" onclick="feedEntries=[];renderFeed();">Clear</button>
+          </div>
+        </div>
+        <div class="card-body" style="max-height:600px;overflow-y:auto;" id="feedContainer">
+          <div class="empty"><div class="emoji">📡</div><p>WebSocket events will appear here in real-time</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ LISTENERS ════════════════════════ -->
+    <div class="page" id="page-listeners">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🎧</span> Live Listeners</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-green" id="lBadge">0 active</span>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-muted);cursor:pointer;">
+              <input type="checkbox" id="listenerAutoRefresh" onchange="toggleListenerAutoRefresh(this.checked)" />
+              Auto-refresh
+            </label>
+            <button class="btn btn-sm" onclick="loadListeners()">Refresh</button>
+          </div>
+        </div>
+        <div class="card-body" style="overflow-x:auto;">
+          <table class="admin-table" id="listenersTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>IP Address</th>
+                <th>User Agent</th>
+                <th>Connected</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="4" class="empty" style="text-align:center;"><div class="emoji">🎧</div><p>No active listeners</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ ECONOMY ════════════════════════ -->
+    <div class="page" id="page-economy">
+      <!-- Economy Stats Row -->
+      <div class="grid grid-4" style="margin-bottom:18px;">
+        <div class="stat-card">
+          <div class="stat-val accent" id="ecoTotalUsers">0</div>
+          <div class="stat-lbl">Earners</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val yellow" id="ecoTotalPts">0</div>
+          <div class="stat-lbl">Total Points</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val green" id="ecoTopBalance">0</div>
+          <div class="stat-lbl">Top Balance</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val cyan" id="ecoAvgBalance">0</div>
+          <div class="stat-lbl">Avg Balance</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <!-- Leaderboard -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">💰</span> Economy Leaderboard</div>
+            <button class="btn btn-sm" onclick="loadEconomy()">Refresh</button>
+          </div>
+          <div class="card-body" style="overflow-x:auto;">
+            <table class="admin-table" id="economyTable">
+              <thead>
+                <tr>
+                  <th style="width:40px">#</th>
+                  <th>User ID</th>
+                  <th>Balance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="4" class="empty" style="text-align:center;"><div class="emoji">💰</div><p>No economy data</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Grant Points -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">✨</span> Manage Points</div>
+            </div>
+            <div class="card-body">
+              <div style="margin-bottom:12px;">
+                <label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">User ID</label>
+                <input type="text" id="grantUser" placeholder="e.g. 12345" style="margin-top:4px;" />
+              </div>
+              <div style="margin-bottom:16px;">
+                <label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Amount</label>
+                <input type="number" id="grantAmount" placeholder="1000" style="margin-top:4px;" />
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-green" onclick="doUpdateEconomy('add')" style="flex:1;">➕ Add</button>
+                <button class="btn btn-red" onclick="doUpdateEconomy('remove')" style="flex:1;">➖ Remove</button>
+                <button class="btn btn-accent" onclick="doUpdateEconomy('set')" style="flex:1;">📝 Set</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shop Catalogue Preview -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">🛒</span> Shop Items</div>
+              <button class="btn btn-sm" onclick="loadShopItems()">Refresh</button>
+            </div>
+            <div class="card-body" id="shopPreviewPanel">
+              <div class="empty"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ SYSTEMS (WARDROBE/SHOP/POSITIONS) ════════════════════════ -->
+    <div class="page" id="page-systems">
+      <div class="grid grid-2" style="margin-bottom:18px;">
+        <!-- Wardrobe Outfits -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">👕</span> Wardrobe Outfits</div>
+            <button class="btn btn-sm" onclick="loadOutfits()">Refresh</button>
+          </div>
+          <div class="card-body" style="overflow-x:auto;">
+            <table class="admin-table" id="outfitsTable">
+              <thead>
+                <tr>
+                  <th>Outfit Name</th>
+                  <th>Total Items</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="2" class="empty" style="text-align:center;"><div class="emoji">👕</div><p>No outfits saved</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Shop Catalogue -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🛒</span> Shop Catalogue</div>
+            <button class="btn btn-sm" onclick="loadShopItems()">Refresh</button>
+          </div>
+          <div class="card-body" id="shopPanel">
+            <div class="empty"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Teleport Positions -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">📍</span> Saved Teleport Positions</div>
+          <button class="btn btn-sm" onclick="loadPositions()">Refresh</button>
+        </div>
+        <div class="card-body" style="overflow-x:auto;">
+          <table class="admin-table" id="positionsTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>X</th>
+                <th>Y</th>
+                <th>Z</th>
+                <th>Facing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="empty" style="text-align:center;"><div class="emoji">📍</div><p>No positions saved</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ SETTINGS & SHOP EDITOR ════════════════════════ -->
+    <div class="page" id="page-settings">
+      <div class="grid grid-2" style="margin-bottom:18px;">
+        
+        <!-- Bot Settings Form -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">⚙️</span> Core Bot Settings</div>
+            <button class="btn btn-sm btn-green" onclick="saveSettingsConfig()">💾 Save</button>
+          </div>
+          <div class="card-body">
+            <div class="input-row" style="margin-bottom:12px;">
+              <div style="flex:1;"><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Command Prefix</label>
+              <input type="text" id="setPrefix" style="width:100%;margin-top:4px;" /></div>
+              
+              <div style="flex:1;"><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Cooldown (s)</label>
+              <input type="number" id="setCooldown" style="width:100%;margin-top:4px;" /></div>
+            </div>
+            <div class="input-row">
+              <div style="flex:1;"><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Max Queue Display</label>
+              <input type="number" id="setMaxQueue" style="width:100%;margin-top:4px;" /></div>
+              
+              <div style="flex:1;"><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Max Lyrics Length</label>
+              <input type="number" id="setMaxLyrics" style="width:100%;margin-top:4px;" /></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Management -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🛡️</span> Role Management</div>
+            <button class="btn btn-sm btn-green" onclick="saveSettingsRoles()">💾 Save</button>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom:10px;">
+              <label style="font-size:0.68rem;color:var(--yellow);text-transform:uppercase;font-weight:bold;">Owners (User IDs, comma separated)</label>
+              <textarea id="setRoleOwner" style="width:100%;margin-top:4px;background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:4px;font-family:var(--mono);font-size:0.75rem;" rows="2"></textarea>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="font-size:0.68rem;color:var(--red);text-transform:uppercase;font-weight:bold;">Admins (User IDs, comma separated)</label>
+              <textarea id="setRoleAdmin" style="width:100%;margin-top:4px;background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:4px;font-family:var(--mono);font-size:0.75rem;" rows="2"></textarea>
+            </div>
+            <div>
+              <label style="font-size:0.68rem;color:var(--accent);text-transform:uppercase;font-weight:bold;">VIPs (User IDs, comma separated)</label>
+              <textarea id="setRoleVip" style="width:100%;margin-top:4px;background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:4px;font-family:var(--mono);font-size:0.75rem;" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shop Editor -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🛒</span> Visual Shop Editor</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm btn-accent" onclick="addShopItemRow()">➕ Add Item</button>
+            <button class="btn btn-sm btn-green" onclick="saveShopEditor()">💾 Save Shop</button>
+          </div>
+        </div>
+        <div class="card-body" style="overflow-x:auto;">
+          <table class="admin-table" id="shopEditorTable">
+            <thead>
+              <tr>
+                <th style="width:120px;">Item ID</th>
+                <th style="width:150px;">Name</th>
+                <th style="width:90px;">Cost (pts)</th>
+                <th style="width:70px;">Icon</th>
+                <th>Description</th>
+                <th style="width:60px;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" class="empty" style="text-align:center;"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast-box" id="toasts"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// Dashboard Engine — Premium Admin Dashboard
+// ═══════════════════════════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+const base = () => $('cfgUrl').value.replace(/\/+$/, '');
+const key = () => $('cfgKey').value;
+const headers = () => { const h = {'Content-Type':'application/json'}; if(key()) h['X-Api-Key']=key(); return h; };
+const now = () => new Date().toLocaleTimeString('en-US',{hour12:false});
+const esc = s => { const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; };
+const escA = s => (s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+
+// ── State ──
+let connected = false;
+let ws = null;
+let pollTimer = null;
+let feedEntries = [];
+let apiHistoryEntries = [];
+let waveAnimId = null;
+
+// ── Navigation ──
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+    const page = item.dataset.page;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    $(`page-${page}`).classList.add('active');
+    $('pageTitle').textContent = item.textContent.trim();
+
+    // Load data for specific pages
+    if (page === 'analytics') loadAnalytics();
+    if (page === 'admin') { loadUsers(); loadBotConfig(); loadPermissions(); }
+    if (page === 'listeners') loadListeners();
+    if (page === 'economy') { loadEconomy(); loadShopItems(); }
+    if (page === 'systems') { loadOutfits(); loadShopItems(); loadPositions(); }
+    if (page === 'settings') { loadSettingsPage(); }
+
+    // Close mobile sidebar
+    document.querySelector('.sidebar').classList.remove('open');
+  });
+});
+
+// ── Toast ──
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── API Helper ──
+async function api(method, path, body=null) {
+  const url = `${base()}${path}`;
+  const opts = { method, headers: headers() };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+// ── WebSocket ──
+function connectWS() {
+  const wsUrl = base().replace(/^http/, 'ws') + '/ws';
+  try { ws = new WebSocket(wsUrl); } catch { return; }
+
+  ws.onopen = () => {
+    $('wsBadge').className = 'badge badge-green';
+    $('wsBadge').textContent = 'Connected';
+    addFeed('system', 'WebSocket connected');
+  };
+
+  ws.onmessage = (evt) => {
+    try {
+      const msg = JSON.parse(evt.data);
+      handleWSEvent(msg);
+    } catch {}
+  };
+
+  ws.onclose = () => {
+    $('wsBadge').className = 'badge badge-red';
+    $('wsBadge').textContent = 'Disconnected';
+    addFeed('system', 'WebSocket disconnected — reconnecting…');
+    setTimeout(connectWS, 3000);
+  };
+
+  ws.onerror = () => {};
+}
+
+function handleWSEvent(msg) {
+  const { type, data } = msg;
+
+  switch(type) {
+    case 'welcome':
+      addFeed('info', 'Connected to Highrise Music Server');
+      break;
+    case 'songStart':
+      addFeed('song', `▶ Now playing: "${data.title}" (by ${data.requestedBy})`);
+      toast(`▶ ${data.title}`, 'success');
+      pollStatus(); // Refresh UI immediately
+      break;
+    case 'queueEmpty':
+      addFeed('info', 'Queue empty — entering silence mode');
+      break;
+    case 'listenerJoin':
+      addFeed('listener', `👤 Listener joined (total: ${data.total})`);
+      break;
+    case 'listenerLeave':
+      addFeed('listener', `👤 Listener left (total: ${data.total})`);
+      break;
+    case 'volumeChanged':
+      addFeed('info', `🔊 Volume changed to ${data.volume}%`);
+      break;
+    case 'queueUpdate':
+      if (data.action === 'add') addFeed('queue', `＋ Added: "${data.title}" at #${data.position}`);
+      if (data.action === 'remove') addFeed('queue', `✕ Removed: "${data.title}"`);
+      if (data.action === 'shuffle') addFeed('queue', '🔀 Queue shuffled');
+      if (data.action === 'clear') addFeed('queue', `🗑 Queue cleared (${data.removed} songs)`);
+      break;
+    case 'loopChanged':
+      addFeed('info', `🔁 Loop mode: ${data.mode}`);
+      break;
+  }
+}
+
+function addFeed(type, msg) {
+  feedEntries.unshift({ time: now(), type, msg });
+  if (feedEntries.length > 200) feedEntries.pop();
+  renderFeed();
+}
+
+const feedColors = {
+  system: 'badge-accent', song: 'badge-green', queue: 'badge-blue',
+  listener: 'badge-cyan', info: 'badge-yellow', error: 'badge-red'
+};
+
+function renderFeed() {
+  const c = $('feedContainer');
+  if (!feedEntries.length) { c.innerHTML = '<div class="empty"><div class="emoji">📡</div><p>Events will appear here</p></div>'; return; }
+  c.innerHTML = feedEntries.slice(0, 100).map(e => `
+    <div class="feed-entry">
+      <span class="feed-time">${e.time}</span>
+      <span class="feed-type ${feedColors[e.type]||'badge-accent'}">${e.type}</span>
+      <span class="feed-msg">${esc(e.msg)}</span>
+    </div>
+  `).join('');
+}
+
+// ── Waveform Visualizer ──
+function initWave() {
+  const canvas = $('waveCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const bars = 60;
+  let heights = new Array(bars).fill(2);
+
+  function draw(isPlaying) {
+    canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
+    canvas.height = 50 * (window.devicePixelRatio || 1);
+    ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+    const w = canvas.offsetWidth;
+    const h = 50;
+    ctx.clearRect(0, 0, w, h);
+
+    const barW = (w / bars) - 2;
+    for (let i = 0; i < bars; i++) {
+      if (isPlaying) {
+        heights[i] += (Math.random() * 8 - 4);
+        heights[i] = Math.max(3, Math.min(h - 4, heights[i]));
+      } else {
+        heights[i] = heights[i] * 0.92 + 2 * 0.08;
+      }
+      const x = i * (barW + 2);
+      const gradient = ctx.createLinearGradient(0, h, 0, h - heights[i]);
+      gradient.addColorStop(0, 'rgba(138,110,255,0.8)');
+      gradient.addColorStop(1, 'rgba(34,211,238,0.6)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.roundRect(x, h - heights[i], barW, heights[i], 2);
+      ctx.fill();
+    }
+  }
+
+  let playing = false;
+  function loop() {
+    draw(playing);
+    waveAnimId = requestAnimationFrame(loop);
+  }
+  loop();
+
+  // Expose setter
+  window._setWavePlaying = (v) => { playing = v; };
+}
+
+// ── Status Polling ──
+async function pollStatus() {
+  try {
+    const s = await api('GET', '/api/status');
+
+    if (!connected) {
+      connected = true;
+      $('connDot').className = 'conn-dot ok';
+      $('connLabel').textContent = 'Connected';
+      $('connLabel').style.color = 'var(--green)';
+      connectWS();
+      loadHistory();
+    }
+
+    // Stats
+    const fmt = sec => { const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60; return h?`${h}h ${m}m`:m?`${m}m ${ss}s`:`${ss}s`; };
+    $('sUptime').textContent = fmt(s.uptime);
+    $('sListeners').textContent = s.listeners;
+    $('sQueue').textContent = s.queue.length;
+    $('sVolume').textContent = s.volume + '%';
+    $('volSlider').value = s.volume;
+    $('volVal').textContent = s.volume + '%';
+    $('loopSel').value = s.queue.loopMode || 'off';
+
+    // Now playing
+    const np = await api('GET', '/api/nowplaying');
+    updateNowPlaying(np, s);
+
+    // Queue
+    const q = await api('GET', '/api/queue');
+    renderQueue(q);
+  } catch {
+    if (connected) {
+      connected = false;
+      $('connDot').className = 'conn-dot err';
+      $('connLabel').textContent = 'Disconnected';
+      $('connLabel').style.color = 'var(--red)';
+    }
+  }
+}
+
+function updateNowPlaying(np, s) {
+  const playing = np.isPlaying && np.song && !np.isSilence;
+
+  // Overview hero
+  if (playing) {
+    $('heroBadge').className = 'badge badge-green'; $('heroBadge').textContent = '▶ Playing';
+    $('pBadge').className = 'badge badge-green'; $('pBadge').textContent = '▶ Playing';
+    $('heroTitle').textContent = np.song.title;
+    $('heroChannel').textContent = np.song.channel || '—';
+    $('heroElapsed').textContent = np.elapsedFormatted || '0:00';
+    $('heroDuration').textContent = np.song.durationFormatted || '0:00';
+    $('heroRequester').textContent = `by ${np.song.requestedBy}`;
+    $('pTitle').textContent = np.song.title;
+    $('pChannel').textContent = np.song.channel || '—';
+    $('pElapsed').textContent = np.elapsedFormatted || '0:00';
+    $('pDuration').textContent = np.song.durationFormatted || '0:00';
+    $('pRequester').textContent = `by ${np.song.requestedBy}`;
+
+    if (np.song.thumbnail) {
+      $('heroArt').innerHTML = `<img src="${np.song.thumbnail}" alt="" />`;
+      $('pArt').innerHTML = `<img src="${np.song.thumbnail}" alt="" />`;
+      $('heroBg').style.backgroundImage = `url(${np.song.thumbnail})`;
+    }
+
+    if (np.song.duration > 0) {
+      const pct = Math.min(100, (np.elapsed / np.song.duration) * 100);
+      $('heroProgress').style.width = pct + '%';
+      $('pProgress').style.width = pct + '%';
+    }
+
+    if (window._setWavePlaying) window._setWavePlaying(true);
+  } else {
+    $('heroBadge').className = 'badge badge-yellow'; $('heroBadge').textContent = 'Idle';
+    $('pBadge').className = 'badge badge-yellow'; $('pBadge').textContent = 'Idle';
+    $('heroTitle').textContent = 'Nothing playing';
+    $('heroChannel').textContent = '—';
+    $('heroElapsed').textContent = '0:00';
+    $('heroDuration').textContent = '0:00';
+    $('heroRequester').textContent = '—';
+    $('heroProgress').style.width = '0%';
+    $('pTitle').textContent = 'Nothing playing';
+    $('pChannel').textContent = '—';
+    $('pProgress').style.width = '0%';
+    $('heroArt').innerHTML = '<div class="placeholder">🎶</div>';
+    $('pArt').innerHTML = '<div class="placeholder">🎶</div>';
+    $('heroBg').style.backgroundImage = '';
+    if (window._setWavePlaying) window._setWavePlaying(false);
+  }
+}
+
+function renderQueue(data) {
+  const badge = `${data.length} song${data.length !== 1 ? 's' : ''}`;
+  $('oQueueBadge').textContent = badge;
+  $('qBadge').textContent = badge;
+
+  const renderList = (containerId, max) => {
+    const c = $(containerId);
+    if (!data.queue?.length) { c.innerHTML = '<div class="empty"><div class="emoji">📭</div><p>Queue empty</p></div>'; return; }
+    c.innerHTML = data.queue.slice(0, max).map(s => `
+      <div class="list-item">
+        <span class="list-idx">#${s.position}</span>
+        <div class="list-info">
+          <div class="list-title">${esc(s.title)}</div>
+          <div class="list-meta">${s.durationFormatted} · ${esc(s.channel||'')} · by ${esc(s.requestedBy)}</div>
+        </div>
+        <div class="list-actions"><button class="btn btn-sm btn-red" onclick="doRemove(${s.position})">✕</button></div>
+      </div>
+    `).join('');
+  };
+  renderList('oQueueList', 5);
+  renderList('qList', 100);
+}
+
+// ── History ──
+async function loadHistory() {
+  try {
+    const d = await api('GET', '/api/history?limit=20');
+    const c = $('oHistoryList');
+    if (!d.entries?.length) { c.innerHTML = '<div class="empty"><div class="emoji">🕐</div><p>No history</p></div>'; return; }
+    c.innerHTML = d.entries.slice(0, 8).map(e => `
+      <div class="list-item">
+        <span class="list-idx">#${e.index}</span>
+        <div class="list-info">
+          <div class="list-title">${esc(e.title)}</div>
+          <div class="list-meta">${e.durationFormatted} · ${esc(e.channel||'')} · by ${esc(e.requestedBy)}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch {}
+}
+
+// ── Lyrics ──
+async function loadLyrics() {
+  $('lyricsPanel').innerHTML = '<div style="text-align:center;padding:20px;"><div class="spinner"></div></div>';
+  try {
+    const d = await api('GET', '/api/lyrics');
+    $('lyricsPanel').textContent = d.lyrics || 'No lyrics found.';
+    toast('Lyrics loaded', 'success');
+  } catch (e) {
+    $('lyricsPanel').textContent = 'Could not load lyrics: ' + e.message;
+  }
+}
+
+// ── Search ──
+async function doSearch() {
+  const q = $('searchQ').value.trim();
+  if (!q) return toast('Enter a search query', 'error');
+  $('searchResults').innerHTML = '<div style="text-align:center;padding:20px;"><div class="spinner"></div></div>';
+  try {
+    const d = await api('GET', `/api/search?q=${encodeURIComponent(q)}`);
+    if (!d.results?.length) { $('searchResults').innerHTML = '<div class="empty"><div class="emoji">😔</div><p>No results</p></div>'; return; }
+    $('searchResults').innerHTML = d.results.map(r => `
+      <div class="search-item" onclick="playUrl('${escA(r.url)}')">
+        <div class="search-thumb">${r.thumbnail?`<img src="${r.thumbnail}" alt=""/>`:''}</div>
+        <div class="list-info">
+          <div class="list-title">${esc(r.title)}</div>
+          <div class="list-meta">${r.durationFormatted} · ${esc(r.channel||'')}</div>
+        </div>
+        <button class="btn btn-sm btn-accent" onclick="event.stopPropagation();playUrl('${escA(r.url)}')">▶</button>
+        <button class="btn btn-sm btn-green" onclick="event.stopPropagation();queueUrl('${escA(r.url)}')">＋</button>
+      </div>
+    `).join('');
+    toast(`${d.results.length} results`, 'success');
+  } catch (e) {
+    $('searchResults').innerHTML = `<div class="empty"><div class="emoji">❌</div><p>${esc(e.message)}</p></div>`;
+    toast(e.message, 'error');
+  }
+}
+
+function playUrl(url) { $('heroQuery').value = url; doPlay(); }
+function queueUrl(url) { $('heroQuery').value = url; doQueue(); }
+
+// ── Playback Actions ──
+async function doPlay(inputId='heroQuery') {
+  const q = $(inputId).value.trim();
+  if (!q) return toast('Enter a song', 'error');
+  try {
+    const d = await api('POST', '/api/play', { query: q, requestedBy: 'Dashboard' });
+    toast(`${d.status==='playing'?'▶':'📋'} ${d.song.title}`, 'success');
+    $(inputId).value = '';
+    if (inputId === 'heroQuery' && $('pQuery')) $('pQuery').value = '';
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function doQueue(inputId='heroQuery') {
+  const q = $(inputId).value.trim();
+  if (!q) return toast('Enter a song', 'error');
+  try {
+    const d = await api('POST', '/api/queue', { query: q, requestedBy: 'Dashboard' });
+    toast(`${d.status==='playing'?'▶':'📋 #'+d.position} ${d.song.title}`, 'success');
+    $(inputId).value = '';
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function doSkip() { try { const d = await api('POST', '/api/skip'); toast(`⏭ Skipped: ${d.skipped?.title||'nothing'}`, 'info'); } catch (e) { toast(e.message, 'error'); } }
+async function doShuffle() { try { await api('POST', '/api/shuffle'); toast('🔀 Shuffled', 'success'); } catch (e) { toast(e.message, 'error'); } }
+async function doCycleLoop() { try { const d = await api('POST', '/api/loop'); $('loopSel').value = d.loopMode; toast(`🔁 ${d.loopMode}`, 'info'); } catch (e) { toast(e.message, 'error'); } }
+async function doSetLoop() { try { const d = await api('POST', '/api/loop', { mode: $('loopSel').value }); toast(`🔁 ${d.loopMode}`, 'info'); } catch (e) { toast(e.message, 'error'); } }
+async function doClear() { try { const d = await api('POST', '/api/clear'); toast(`🗑 Cleared ${d.removed}`, 'success'); } catch (e) { toast(e.message, 'error'); } }
+async function doSetVolume() { try { const d = await api('POST', '/api/volume', { volume: +$('volSlider').value }); toast(`🔊 ${d.volume}%`, 'info'); } catch (e) { toast(e.message, 'error'); } }
+async function doRemove(i) { try { const d = await api('DELETE', `/api/queue/${i}`); toast(`✕ ${d.removed.title}`, 'success'); } catch (e) { toast(e.message, 'error'); } }
+
+// ── Audio Player ──
+function toggleAudio() {
+  const audio = $('audioPlayer');
+  if (audio.src) { audio.pause(); audio.src = ''; toast('Audio disconnected', 'info'); return; }
+  audio.src = base() + '/stream';
+  audio.play().catch(() => toast('Click play on the audio element', 'info'));
+  toast('Audio connected', 'success');
+}
+
+// ── Listeners ──
+async function loadListeners() {
+  try {
+    const d = await api('GET', '/api/listeners');
+    const list = $('listenersTable').querySelector('tbody');
+    $('lBadge').textContent = `${d.listeners.length} active`;
+    
+    if (!d.listeners || d.listeners.length === 0) {
+      list.innerHTML = '<tr><td colspan="4" class="empty" style="text-align:center;"><div class="emoji">🎧</div><p>No active listeners</p></td></tr>';
+      return;
+    }
+    
+    list.innerHTML = d.listeners.map(l => {
+      const durationMs = Date.now() - new Date(l.connectedAt).getTime();
+      const mins = Math.floor(durationMs / 60000);
+      return `<tr>
+        <td><span class="badge">${esc(l.id)}</span></td>
+        <td style="font-family:var(--mono);">${esc(l.ip)}</td>
+        <td style="font-size:0.75rem;">${esc(l.userAgent)}</td>
+        <td style="font-size:0.75rem; color:var(--text-muted);">${mins} min ago</td>
+      </tr>`;
+    }).join('');
+  } catch (e) {
+    toast('Failed to load listeners', 'error');
+  }
+}
+
+// ── Analytics ──
+async function loadAnalytics() {
+  try {
+    const d = await api('GET', '/api/analytics');
+    $('aTotalSongs').textContent = d.totalSongsPlayed;
+    $('aDailySongs').textContent = d.dailySongsPlayed;
+    $('aTotalSkips').textContent = d.totalSkips;
+    $('aPeakListeners').textContent = d.peakListeners;
+
+    drawListenerChart(d.listenerHistory);
+    drawHourlyChart(d.hourlyActivity);
+
+    // Top Songs
+    if (d.topSongs?.length) {
+      $('topSongsList').innerHTML = d.topSongs.map((s, i) => `
+        <div class="list-item">
+          <span class="list-idx" style="font-size:1rem;font-weight:700;color:${i<3?'var(--yellow)':'var(--text-muted)'}">${i+1}</span>
+          <div class="list-info">
+            <div class="list-title">${esc(s.title)}</div>
+            <div class="list-meta">${esc(s.channel||'')} · ${s.count} play${s.count>1?'s':''}</div>
+          </div>
+          <span class="badge badge-accent">${s.count}×</span>
+        </div>
+      `).join('');
+    }
+
+    // Top Requesters
+    if (d.topRequesters?.length) {
+      $('topRequestersList').innerHTML = d.topRequesters.map((r, i) => `
+        <div class="list-item">
+          <span class="list-idx" style="font-size:1rem;font-weight:700;color:${i<3?'var(--cyan)':'var(--text-muted)'}">${i+1}</span>
+          <div class="list-info">
+            <div class="list-title">${esc(r.username)}</div>
+            <div class="list-meta">${r.count} request${r.count>1?'s':''}</div>
+          </div>
+          <span class="badge badge-cyan">${r.count}×</span>
+        </div>
+      `).join('');
+    }
+  } catch {}
+}
+
+function drawListenerChart(data) {
+  const canvas = $('listenerChart');
+  if (!canvas || !data?.length) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.offsetWidth; const h = 200;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const maxVal = Math.max(1, ...data.map(d => d.count));
+  const pad = { top: 10, bottom: 20, left: 10, right: 10 };
+  const cw = w - pad.left - pad.right;
+  const ch = h - pad.top - pad.bottom;
+
+  // Draw gradient area
+  const gradient = ctx.createLinearGradient(0, pad.top, 0, h - pad.bottom);
+  gradient.addColorStop(0, 'rgba(52,211,153,0.3)');
+  gradient.addColorStop(1, 'rgba(52,211,153,0.02)');
+
+  ctx.beginPath();
+  ctx.moveTo(pad.left, h - pad.bottom);
+  data.forEach((d, i) => {
+    const x = pad.left + (i / (data.length - 1 || 1)) * cw;
+    const y = pad.top + ch - (d.count / maxVal) * ch;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.lineTo(pad.left + cw, h - pad.bottom);
+  ctx.closePath();
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  // Draw line
+  ctx.beginPath();
+  data.forEach((d, i) => {
+    const x = pad.left + (i / (data.length - 1 || 1)) * cw;
+    const y = pad.top + ch - (d.count / maxVal) * ch;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = 'rgba(52,211,153,0.8)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function drawHourlyChart(data) {
+  const canvas = $('hourlyChart');
+  if (!canvas || !data) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.offsetWidth; const h = 200;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const maxVal = Math.max(1, ...data);
+  const pad = { top: 10, bottom: 30, left: 10, right: 10 };
+  const cw = w - pad.left - pad.right;
+  const ch = h - pad.top - pad.bottom;
+  const barW = cw / 24 - 3;
+  const currentHour = new Date().getHours();
+
+  data.forEach((val, i) => {
+    const x = pad.left + i * (cw / 24) + 1.5;
+    const barH = (val / maxVal) * ch;
+    const y = pad.top + ch - barH;
+
+    const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+    if (i === currentHour) {
+      grad.addColorStop(0, 'rgba(138,110,255,0.9)');
+      grad.addColorStop(1, 'rgba(138,110,255,0.4)');
+    } else {
+      grad.addColorStop(0, 'rgba(96,165,250,0.6)');
+      grad.addColorStop(1, 'rgba(96,165,250,0.15)');
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, barH, 3);
+    ctx.fill();
+
+    // Hour label
+    if (i % 3 === 0) {
+      ctx.fillStyle = 'rgba(100,100,200,0.4)';
+      ctx.font = '10px "JetBrains Mono"';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${i}h`, x + barW / 2, h - 8);
+    }
+  });
+}
+
+// ── Admin ──
+async function loadUsers() {
+  try {
+    const d = await api('GET', '/api/users');
+    if (!d.users?.length) { $('usersPanel').innerHTML = '<div class="empty"><div class="emoji">👤</div><p>No users found</p></div>'; return; }
+    $('usersPanel').innerHTML = `<table class="admin-table"><thead><tr><th>Username</th><th>ID</th><th>Role</th><th>Action</th></tr></thead><tbody>
+      ${d.users.map(u => `<tr>
+        <td><strong>${esc(u.username)}</strong></td>
+        <td style="font-family:var(--mono);font-size:0.72rem;color:var(--text-muted)">${esc(u.id)}</td>
+        <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+        <td>
+          <select onchange="changeRole('${escA(u.id)}', this.value)" style="padding:4px 8px;font-size:0.72rem;">
+            ${['user','vip','admin','owner'].map(r => `<option value="${r}" ${r===u.role?'selected':''}>${r}</option>`).join('')}
+          </select>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  } catch (e) { $('usersPanel').innerHTML = `<div class="empty"><p>${esc(e.message)}</p></div>`; }
+}
+
+async function changeRole(userId, role) {
+  try {
+    await api('POST', '/api/permissions', { userId, role });
+    toast(`Role updated to ${role}`, 'success');
+    loadUsers();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function loadBotConfig() {
+  try {
+    const d = await api('GET', '/api/bot-config');
+    $('botConfigPanel').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Prefix</label>
+          <input type="text" id="bcPrefix" value="${esc(d.prefix||'!')}" style="margin-top:4px;" /></div>
+        <div><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Cooldown (s)</label>
+          <input type="number" id="bcCooldown" value="${d.cooldown_seconds||3}" style="margin-top:4px;" /></div>
+        <div><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Max Queue Display</label>
+          <input type="number" id="bcMaxQueue" value="${d.max_queue_display||10}" style="margin-top:4px;" /></div>
+        <div><label style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Max Lyrics Length</label>
+          <input type="number" id="bcMaxLyrics" value="${d.max_lyrics_length||500}" style="margin-top:4px;" /></div>
+      </div>
+    `;
+  } catch {}
+}
+
+async function saveBotConfig() {
+  try {
+    const body = {
+      prefix: $('bcPrefix')?.value || '!',
+      cooldown_seconds: +($('bcCooldown')?.value || 3),
+      max_queue_display: +($('bcMaxQueue')?.value || 10),
+      max_lyrics_length: +($('bcMaxLyrics')?.value || 500),
+    };
+    await api('POST', '/api/bot-config', body);
+    toast('Bot config saved', 'success');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function loadPermissions() {
+  try {
+    const d = await api('GET', '/api/permissions');
+    if (!d.command_permissions) return;
+    const cmds = Object.entries(d.command_permissions);
+    $('permsPanel').innerHTML = `<table class="admin-table"><thead><tr><th>Command</th><th>Required Role</th></tr></thead><tbody>
+      ${cmds.map(([cmd, role]) => `<tr>
+        <td style="font-family:var(--mono);">!${esc(cmd)}</td>
+        <td><span class="role-badge role-${role}">${role}</span></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  } catch {}
+}
+
+// ── Economy ──
+async function loadEconomy() {
+  try {
+    const d = await api('GET', '/api/economy');
+    const table = $('economyTable').querySelector('tbody');
+    const users = Object.entries(d);
+    
+    // Update stats
+    const total = users.reduce((s, [, v]) => s + v, 0);
+    const top   = users.length ? Math.max(...users.map(([,v]) => v)) : 0;
+    const avg   = users.length ? Math.round(total / users.length) : 0;
+    $('ecoTotalUsers').textContent = users.length;
+    $('ecoTotalPts').textContent   = total.toLocaleString();
+    $('ecoTopBalance').textContent = top.toLocaleString();
+    $('ecoAvgBalance').textContent = avg.toLocaleString();
+    
+    if (users.length === 0) {
+      table.innerHTML = '<tr><td colspan="4" class="empty" style="text-align:center;"><div class="emoji">💰</div><p>No economy data</p></td></tr>';
+      return;
+    }
+    
+    // Sort by balance descending
+    users.sort((a, b) => b[1] - a[1]);
+    const medals = ['🥇', '🥈', '🥉'];
+    
+    table.innerHTML = users.map(([userId, balance], i) => `<tr>
+      <td style="text-align:center;font-size:1.1rem;">${medals[i] || `<span style="font-family:var(--mono);color:var(--text-muted);font-size:0.75rem;">#${i+1}</span>`}</td>
+      <td style="font-family:var(--mono);">${esc(userId)}</td>
+      <td style="font-weight:bold;color:var(--yellow);">${balance.toLocaleString()} <span style="font-size:0.7rem;color:var(--text-muted);">pts</span></td>
+      <td>
+        <button class="btn btn-sm btn-accent" onclick="$('grantUser').value='${escA(userId)}';$('grantAmount').focus()">Edit</button>
+      </td>
+    </tr>`).join('');
+  } catch (e) {
+    toast('Failed to load economy data', 'error');
+  }
+}
+
+async function doUpdateEconomy(action) {
+  const userId = $('grantUser').value.trim();
+  const amount = parseInt($('grantAmount').value.trim(), 10);
+  
+  if (!userId) return toast('Enter a User ID', 'error');
+  if (isNaN(amount) || amount < 0) return toast('Enter a valid amount', 'error');
+  
+  try {
+    const d = await api('POST', '/api/economy', { userId, amount, action });
+    toast(`Successfully updated ${userId} balance to ${d.balance} pts`, 'success');
+    $('grantAmount').value = '';
+    loadEconomy();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// ── Shop Items ──
+async function loadShopItems() {
+  const targets = ['shopPanel', 'shopPreviewPanel'].filter(id => $(id));
+  targets.forEach(id => { if($(id)) $(id).innerHTML = '<div style="text-align:center;padding:20px;"><div class="spinner"></div></div>'; });
+  try {
+    const d = await api('GET', '/api/shop');
+    const html = (d.items || []).map(item => `
+      <div class="list-item" style="border:1px solid var(--border);border-radius:var(--radius-xs);margin-bottom:8px;">
+        <span style="font-size:1.6rem;">${esc(item.icon || '🎁')}</span>
+        <div class="list-info">
+          <div class="list-title">${esc(item.name)}</div>
+          <div class="list-meta">${esc(item.desc)} &nbsp;<span style="font-family:var(--mono);color:var(--text-muted);font-size:0.65rem;">id: ${esc(item.id)}</span></div>
+        </div>
+        <span class="badge badge-yellow" style="white-space:nowrap;">${item.cost.toLocaleString()} pts</span>
+      </div>
+    `).join('');
+    targets.forEach(id => { if($(id)) $(id).innerHTML = html || '<div class="empty"><div class="emoji">🛒</div><p>No items</p></div>'; });
+  } catch (e) {
+    targets.forEach(id => { if($(id)) $(id).innerHTML = `<div class="empty"><p>${esc(e.message)}</p></div>`; });
+  }
+}
+
+// ── Positions ──
+async function loadPositions() {
+  if (!$('positionsTable')) return;
+  try {
+    const d = await api('GET', '/api/positions');
+    const tbody = $('positionsTable').querySelector('tbody');
+    const positions = Object.entries(d.positions || {});
+    
+    if (!positions.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty" style="text-align:center;"><div class="emoji">📍</div><p>No positions saved</p></td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = positions.map(([name, pos]) => `<tr>
+      <td style="font-weight:bold;color:var(--cyan);">${esc(name)}</td>
+      <td style="font-family:var(--mono);color:var(--text-muted);">${pos.x ?? '—'}</td>
+      <td style="font-family:var(--mono);color:var(--text-muted);">${pos.y ?? '—'}</td>
+      <td style="font-family:var(--mono);color:var(--text-muted);">${pos.z ?? '—'}</td>
+      <td><span class="badge badge-accent">${esc(pos.facing || '—')}</span></td>
+    </tr>`).join('');
+  } catch (e) {
+    toast('Failed to load positions', 'error');
+  }
+}
+
+// ── Auto-refresh for Listeners ──
+let listenerRefreshTimer = null;
+function toggleListenerAutoRefresh(on) {
+  if (listenerRefreshTimer) { clearInterval(listenerRefreshTimer); listenerRefreshTimer = null; }
+  if (on) {
+    loadListeners();
+    listenerRefreshTimer = setInterval(loadListeners, 10000);
+    toast('Auto-refresh enabled (10s)', 'info');
+  } else {
+    toast('Auto-refresh disabled', 'info');
+  }
+}
+
+
+async function loadOutfits() {
+  try {
+    const d = await api('GET', '/api/outfits');
+    const table = $('outfitsTable').querySelector('tbody');
+    const outfits = Object.entries(d.outfits || {});
+    
+    if (outfits.length === 0) {
+      table.innerHTML = '<tr><td colspan="2" class="empty" style="text-align:center;"><div class="emoji">👕</div><p>No outfits saved</p></td></tr>';
+      return;
+    }
+    
+    table.innerHTML = outfits.map(([name, items]) => `<tr>
+      <td style="font-weight:bold;color:var(--cyan);">${esc(name)}</td>
+      <td><span class="badge badge-blue">${items.length} items</span></td>
+    </tr>`).join('');
+  } catch (e) {
+    toast('Failed to load outfits', 'error');
+  }
+}
+
+// ── Settings & Shop Editor ──
+let shopItemsArray = [];
+
+async function loadSettingsPage() {
+  try {
+    // Load config
+    const config = await api('GET', '/api/bot-config');
+    $('setPrefix').value = config.prefix || '!';
+    $('setCooldown').value = config.cooldown_seconds || 3;
+    $('setMaxQueue').value = config.max_queue_display || 10;
+    $('setMaxLyrics').value = config.max_lyrics_length || 500;
+
+    // Load roles
+    const perms = await api('GET', '/api/permissions');
+    const roles = perms.roles || {};
+    $('setRoleOwner').value = (roles.owner || []).join(', ');
+    $('setRoleAdmin').value = (roles.admin || []).join(', ');
+    $('setRoleVip').value = (roles.vip || []).join(', ');
+
+    // Load shop items
+    const shop = await api('GET', '/api/shop');
+    shopItemsArray = shop.items || [];
+    renderShopEditor();
+  } catch (e) {
+    toast('Failed to load settings', 'error');
+  }
+}
+
+async function saveSettingsConfig() {
+  try {
+    const body = {
+      prefix: $('setPrefix').value.trim(),
+      cooldown_seconds: +$('setCooldown').value,
+      max_queue_display: +$('setMaxQueue').value,
+      max_lyrics_length: +$('setMaxLyrics').value,
+    };
+    await api('POST', '/api/bot-config', body);
+    toast('Bot config saved & hot-reloaded', 'success');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function saveSettingsRoles() {
+  try {
+    const existing = await api('GET', '/api/permissions');
+    
+    const parseIds = (str) => str.split(',').map(s => s.trim()).filter(Boolean);
+    existing.roles = {
+      ...existing.roles,
+      owner: parseIds($('setRoleOwner').value),
+      admin: parseIds($('setRoleAdmin').value),
+      vip: parseIds($('setRoleVip').value),
+    };
+    
+    await api('POST', '/api/permissions', existing);
+    toast('Roles saved & hot-reloaded', 'success');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderShopEditor() {
+  const tbody = $('shopEditorTable').querySelector('tbody');
+  if (!shopItemsArray.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty" style="text-align:center;"><div class="emoji">🛒</div><p>No items</p></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = shopItemsArray.map((item, i) => `
+    <tr>
+      <td><input type="text" class="shop-input id-input" data-idx="${i}" value="${escA(item.id)}" style="width:100%;" /></td>
+      <td><input type="text" class="shop-input name-input" data-idx="${i}" value="${escA(item.name)}" style="width:100%;" /></td>
+      <td><input type="number" class="shop-input cost-input" data-idx="${i}" value="${item.cost}" style="width:100%;" /></td>
+      <td><input type="text" class="shop-input icon-input" data-idx="${i}" value="${escA(item.icon||'')}" style="width:100%;" /></td>
+      <td><input type="text" class="shop-input desc-input" data-idx="${i}" value="${escA(item.desc)}" style="width:100%;" /></td>
+      <td><button class="btn btn-sm btn-red" onclick="removeShopItemRow(${i})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function addShopItemRow() {
+  shopItemsArray.push({ id: 'new_item', name: 'New Item', cost: 100, icon: '🎁', desc: 'Description here' });
+  renderShopEditor();
+}
+
+function removeShopItemRow(idx) {
+  shopItemsArray.splice(idx, 1);
+  renderShopEditor();
+}
+
+async function saveShopEditor() {
+  // Sync inputs back to array
+  const inputs = document.querySelectorAll('.shop-input');
+  inputs.forEach(input => {
+    const idx = parseInt(input.dataset.idx, 10);
+    const val = input.value;
+    if (input.classList.contains('id-input')) shopItemsArray[idx].id = val;
+    if (input.classList.contains('name-input')) shopItemsArray[idx].name = val;
+    if (input.classList.contains('cost-input')) shopItemsArray[idx].cost = Number(val);
+    if (input.classList.contains('icon-input')) shopItemsArray[idx].icon = val;
+    if (input.classList.contains('desc-input')) shopItemsArray[idx].desc = val;
+  });
+
+  try {
+    await api('POST', '/api/shop', { items: shopItemsArray });
+    toast('Shop items saved & hot-reloaded', 'success');
+    loadShopItems(); // refresh other panels
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ── API Tester ──
+const sampleBodies = {
+  'POST|/api/play': '{"query": "lofi beats", "requestedBy": "Dashboard"}',
+  'POST|/api/queue': '{"query": "chill music", "requestedBy": "Dashboard"}',
+  'POST|/api/volume': '{"volume": 80}',
+  'POST|/api/loop': '{"mode": "off"}',
+};
+
+function onEndpointChange() {
+  const val = $('apiEndpoint').value;
+  $('apiBody').value = sampleBodies[val] || '';
+}
+
+async function sendApiRequest() {
+  const [method, ...pathParts] = $('apiEndpoint').value.split('|');
+  const path = pathParts.join('|');
+  const bodyText = $('apiBody').value.trim();
+  let body = null;
+  if (bodyText) { try { body = JSON.parse(bodyText); } catch { toast('Invalid JSON body', 'error'); return; } }
+
+  $('resStatus').className = 'badge'; $('resStatus').textContent = '…';
+  $('resTime').textContent = '…';
+  $('resBody').textContent = 'Loading…';
+  const t0 = performance.now();
+
+  try {
+    const url = `${base()}${path}`;
+    const opts = { method, headers: headers() };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const data = await res.json();
+    const ms = Math.round(performance.now() - t0);
+
+    $('resStatus').className = `badge ${res.ok?'badge-green':'badge-red'}`;
+    $('resStatus').textContent = res.status;
+    $('resTime').textContent = ms + 'ms';
+    $('resBody').textContent = JSON.stringify(data, null, 2);
+
+    apiHistoryEntries.unshift({ time: now(), method, path, status: res.status, ms });
+    if (apiHistoryEntries.length > 20) apiHistoryEntries.pop();
+    renderApiHistory();
+  } catch (e) {
+    $('resStatus').className = 'badge badge-red';
+    $('resStatus').textContent = 'Error';
+    $('resBody').textContent = e.message;
+  }
+}
+
+function renderApiHistory() {
+  $('apiHistory').innerHTML = apiHistoryEntries.map(e => `
+    <div class="list-item" style="padding:6px 10px;cursor:pointer;" onclick="$('apiEndpoint').value='${e.method}|${e.path}'">
+      <span class="api-method-badge method-${e.method}">${e.method}</span>
+      <div class="list-info"><div class="list-meta">${e.path}</div></div>
+      <span class="badge ${e.status<300?'badge-green':'badge-red'}" style="font-size:0.6rem;">${e.status}</span>
+      <span style="font-size:0.65rem;color:var(--text-muted);font-family:var(--mono);">${e.ms}ms</span>
+    </div>
+  `).join('');
+}
+
+// ── Enter key support ──
+['heroQuery','pQuery','searchQ'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (id === 'searchQ') doSearch();
+      else doPlay(id);
+    }
+  });
+});
+
+// ── Init ──
+initWave();
+pollStatus();
+pollTimer = setInterval(pollStatus, 3000);
+onEndpointChange();
+
+$('cfgUrl').addEventListener('change', () => {
+  connected = false;
+  $('connDot').className = 'conn-dot';
+  $('connLabel').textContent = 'Reconnecting…';
+  pollStatus();
+  if (ws) ws.close();
+  connectWS();
+});
+</script>
+</body>
+</html>

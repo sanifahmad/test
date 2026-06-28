@@ -1,0 +1,40 @@
+{
+  "roles": {
+    "owner": [
+      "62c1301d5a04871d96af172a",
+      "690add9b3eb97db652102718"
+    ],
+    "admin": [
+      "69011666adf97ab5ae4a16ba",
+      "625fbe7727e17918a0ff1591",
+      "67ad9bf643d322613cdcac6c",
+      "692a2a3fefe91365a5bcbe88"
+    ],
+    "vip": [],
+    "user": []
+  },
+  "command_permissions": {
+    "play": "vip",
+    "queue": "vip",
+    "q": "vip",
+    "skip": "admin",
+    "next": "admin",
+    "volume": "admin",
+    "vol": "admin",
+    "nowplaying": "user",
+    "np": "user",
+    "playlist": "user",
+    "remove": "admin",
+    "shuffle": "vip",
+    "loop": "vip",
+    "clear": "admin",
+    "search": "user",
+    "lyrics": "user",
+    "help": "user",
+    "promote": "owner",
+    "demote": "owner",
+    "prefix": "owner",
+    "config": "admin"
+  },
+  "default_role": "user"
+}

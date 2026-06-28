@@ -1,0 +1,18 @@
+{
+  "prefix": "!",
+  "server_url": "http://localhost:3000",
+  "server_api_key": "",
+  "cooldown_seconds": 3,
+  "max_queue_display": 10,
+  "max_lyrics_length": 500,
+  "show_thumbnails": false,
+  "embed_emojis": true,
+  "messages": {
+    "no_permission": "<#ff5555>❌ You don't have permission to use this command.<#ffffff>",
+    "cooldown": "<#ffcc00>⏳ Please wait {remaining}s before using this command again.<#ffffff>",
+    "error": "<#ff5555>❌ Something went wrong:<#ffffff> {error}",
+    "not_playing": "<#ff5555>🔇 Nothing is playing right now.<#ffffff>",
+    "queue_empty": "<#ff5555>📭 The queue is empty.<#ffffff>",
+    "unknown_command": "<#ff5555>❓ Unknown command. Use <#ffffff>{prefix}help<#ff5555> to see available commands.<#ffffff>"
+  }
+}

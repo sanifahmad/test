@@ -1,0 +1,28 @@
+{
+  "skip": {
+    "name": "Instant Skip",
+    "cost": 200,
+    "desc": "Instantly force-skips the current song.",
+    "icon": "⏭️"
+  },
+  "emote1": {
+    "name": "Epic Dance",
+    "cost": 100,
+    "desc": "Makes the bot do an epic dance emote.",
+    "icon": "🕺",
+    "emote_id": "dance-tiktok8"
+  },
+  "emote2": {
+    "name": "Macarena",
+    "cost": 100,
+    "desc": "Makes the bot do the Macarena.",
+    "icon": "💃",
+    "emote_id": "dance-macarena"
+  },
+  "vip": {
+    "name": "Temporary VIP",
+    "cost": 1000,
+    "desc": "Get VIP status for this session.",
+    "icon": "⭐"
+  }
+}

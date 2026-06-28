@@ -1,0 +1,30 @@
+{
+  "server": {
+    "port": 3000,
+    "host": "0.0.0.0"
+  },
+  "stream": {
+    "bitrate": 64,
+    "sampleRate": 44100,
+    "channels": 2,
+    "silenceOnEmpty": true,
+    "autoDJ": true
+  },
+  "queue": {
+    "maxSize": 200,
+    "defaultLoop": "off",
+    "persistState": true
+  },
+  "history": {
+    "maxEntries": 100,
+    "persistState": true
+  },
+  "search": {
+    "maxResults": 5
+  },
+  "volume": {
+    "default": 80,
+    "min": 0,
+    "max": 100
+  }
+}

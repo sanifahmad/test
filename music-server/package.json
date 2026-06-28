@@ -1,0 +1,19 @@
+{
+  "name": "highrise-music-server",
+  "version": "1.0.0",
+  "description": "Continuous MP3 streaming server with yt-dlp + ffmpeg pipeline, controlled via REST API",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "ffmpeg-static": "^5.2.0",
+    "uuid": "^10.0.0",
+    "ws": "^8.21.0",
+    "yt-search": "^2.13.1"
+  }
+}
